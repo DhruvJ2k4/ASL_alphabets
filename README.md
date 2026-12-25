@@ -1,22 +1,18 @@
-<p><img src=".github/readme/banner.svg" width="100%" alt="ASL alphabets, with moving hands drawn out of the project's own code"></p>
+# The anatomy of a signed letter
 
-Hold a hand up to a webcam and this names the letter you're signing. It knows 24 letters of the American Sign Language alphabet. The other two, J and Z, are drawn in the air, and this only looks at one still picture at a time.
+![Hand landmarks for V, W, L and Y with extended fingers highlighted](.github/readme/how.svg)
 
-[Run it](#run-it) &nbsp; [How it works](#how-it-works) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
+**[Fold a finger in the browser](https://dhruvj2k4.github.io/lab/#signs)** · [Read the decision rules](app.py)
 
-**November 2025: finished experiment.** I fixed the install in December 2026.
+MediaPipe estimates 21 landmarks. I wrote a rule-based classifier that uses the geometry of a single hand to distinguish 24 static letters in American Sign Language. A V and a W differ by a single extended finger.
 
-## How it works
+## Reading the landmarks
 
-There's no trained model for the letters. [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) finds 21 points on the hand, and then plain rules look at those points: which fingers are up, which are bent, and where the thumb is.
+In `classify_from_poslist`, each finger gets a value for its orientation. An extended finger scores 1, a folded one 0, with intermediate states for other positions. The thumb position and distances between points help distinguish similar shapes.
 
-<p><img src=".github/readme/how.svg" width="100%" alt="Four hands with their 21 points, signing V, W, L and Y. Under each one, small squares show which of the four fingers are up"></p>
+The demo lets you change a simplified hand. The server takes camera images. In both cases, the useful question is which landmark moved and how it changed the decision.
 
-The rules are one function, `classify_from_poslist` in [`app.py`](app.py). Each finger gets a number: 1 for up, 0 for down, and something in between for bent or sideways. Two fingers up and spread is a V. Three is a W.
-
-Rules are easy to read and need no training pictures. They also break easily: tilt your hand and a finger that is up can look bent. For a trained network that watches movement, see [ASL live words](https://github.com/DhruvJ2k4/ASL_liveWordsRecognition_webSockets).
-
-## Run it
+## Webcam setup
 
 It needs Python 3.10.
 
@@ -25,7 +21,7 @@ git clone https://github.com/DhruvJ2k4/ASL_alphabets.git
 cd ASL_alphabets
 python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:socket_app --host 0.0.0.0 --port 8000
+uvicorn app:socket_app --host 127.0.0.1 --port 8000
 ```
 
 | Do this | You should see |
@@ -35,13 +31,8 @@ uvicorn app:socket_app --host 0.0.0.0 --port 8000
 
 There's a [`Dockerfile`](Dockerfile) too. Any app can use the server: send a `frame` event with a picture over Socket.IO, and it answers with the letter.
 
-## What it can't do yet
+## Reading the output
 
-- No J or Z, because both need movement.
-- The score it sends back is only ever 1 or 0. It means "a rule matched", nothing finer.
-- I haven't measured how often it's right. The rules expect a hand facing the camera, and I don't have numbers for other angles or skin tones.
-- One hand, one letter. It doesn't spell words.
+A score of 1 means a rule matched. A score of 0 means none did. These are discrete indicators, not probabilities. The rules expect one hand facing the camera. J and Z involve motion, and recognition rates across camera angles and signers have not been established.
 
----
-
-More by dhruv: [ASL live words](https://github.com/DhruvJ2k4/ASL_liveWordsRecognition_webSockets) reads moving signs, and [ElectricGuitar101](https://github.com/DhruvJ2k4/electricguitar101) listens to a guitar.
+The [word classifier](https://github.com/DhruvJ2k4/ASL_liveWordsRecognition_webSockets) takes a different approach by examining ten frames together.
