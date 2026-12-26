@@ -1,8 +1,8 @@
 # The anatomy of a signed letter
 
-<a href="https://dhruvj2k4.github.io/#print-letters"><img align="right" width="143" src=".github/readme/letters.png" alt="A V traced with 21 hand landmarks"></a>
+<a href="https://dhruvj2k4.github.io/lab/#signs"><img align="right" width="143" src=".github/readme/letters.png" alt="A V traced with 21 hand landmarks"></a>
 
-**Which finger changes V to W?** Extend the ring finger and compare the two sets of landmarks. [See the hand rule](https://dhruvj2k4.github.io/#print-letters).
+**Which finger changes V to W?** Extend the ring finger and compare the two sets of landmarks. [See the hand rule](https://dhruvj2k4.github.io/lab/#signs).
 
 <br clear="right">
 
